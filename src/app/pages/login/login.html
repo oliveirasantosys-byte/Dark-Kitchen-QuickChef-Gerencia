@@ -1,0 +1,75 @@
+<div class="login-page">
+  <div class="login-card">
+
+    <div class="login-header">
+      <div class="logo-circle">⚡</div>
+      <h1>QuickChef</h1>
+      <p>Sistema Operacional Dark Kitchen</p>
+    </div>
+
+    <div class="error-banner" *ngIf="erroMensagem">
+      ⚠ {{ erroMensagem }}
+    </div>
+
+    <div class="form-body">
+
+      <div class="input-group">
+        <label for="username">Usuário ou Matrícula</label>
+        <div class="input-wrapper">
+          <span class="icon-field">👤</span>
+          <input
+            type="text"
+            id="username"
+            name="usuario"
+            [(ngModel)]="usuario"
+            placeholder="Ex: chef, moto, admin"
+            autocomplete="username"
+            [disabled]="carregando">
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="password">Senha Operacional</label>
+        <div class="input-wrapper">
+          <span class="icon-field">🔒</span>
+          <input
+            [type]="senhaVisivel ? 'text' : 'password'"
+            id="password"
+            name="senha"
+            [(ngModel)]="senha"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            [disabled]="carregando">
+          <button
+            type="button"
+            class="btn-toggle-password"
+            (click)="alternarVisibilidadeSenha()">
+            {{ senhaVisivel ? '🙈' : '👁️' }}
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn-submit"
+        [disabled]="carregando"
+        (click)="fazerLogin()">
+        <span *ngIf="!carregando">Entrar no Sistema →</span>
+        <span *ngIf="carregando" class="spinner-box">
+          ⏳ Autenticando...
+        </span>
+      </button>
+
+    </div>
+
+    <div class="demo-guide">
+      <span class="guide-title">💡 Dica de Acesso (Mock para testes):</span>
+      <ul>
+        <li>Cozinheiro → Usuário: <code>chef</code> / Senha: <code>123</code></li>
+        <li>Motoboy → Usuário: <code>moto</code> / Senha: <code>123</code></li>
+        <li>Gerente → Usuário: <code>admin</code> / Senha: <code>123</code></li>
+      </ul>
+    </div>
+
+  </div>
+</div>

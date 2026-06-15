@@ -1,1 +1,31 @@
-/* You can add global styles to this file, and also import other style files */
+/* Configurações Globais de Acessibilidade */
+:root {
+  --font-principal: 'Inter', -apple-system, sans-serif;
+  --cor-fundo: #0a0a0a;
+}
+
+body {
+  background-color: var(--cor-fundo);
+  font-family: var(--font-principal);
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Responsividade: Se a tela for de Computador/Tablet (maior que 768px) */
+@media (min-width: 768px) {
+  .phone-frame {
+    width: 100% !important;
+    max-width: 1200px !important; /* Expande o painel para ocupar a tela do PC */
+    height: auto !important;
+    min-height: 100vh;
+    border-radius: 0 !important; /* Remove o frame de iPhone no computador */
+    box-shadow: none !important;
+  }
+}
+
+/* Foco visual para acessibilidade via teclado (Leitores de tela / Tab) */
+button:focus, a:focus {
+  outline: 3px solid #1976d2;
+  outline-offset: 2px;
+}

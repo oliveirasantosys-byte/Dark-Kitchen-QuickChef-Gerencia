@@ -1,0 +1,226 @@
+<main class="gestao-page" role="main" aria-label="Painel de Gestão QuickChef">
+
+  <!-- ── CABEÇALHO ─────────────────────────────────────────── -->
+  <header class="gestao-header">
+    <div class="header-info">
+      <span class="header-label">QuickChef</span>
+      <h1 class="header-title">Painel de Gestão</h1>
+    </div>
+
+    <div class="header-actions">
+      <button
+        class="btn-periodo"
+        (click)="alternarPeriodo()"
+        [attr.aria-pressed]="(state$ | async)?.periodo === 'semana'"
+        aria-label="Alternar período de visualização entre hoje e esta semana">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>{{ (state$ | async)?.periodo === 'hoje' ? 'Hoje' : 'Esta semana' }}</span>
+      </button>
+
+      <div class="live-badge" aria-live="polite" aria-label="Dados atualizados em tempo real">
+        <span class="live-dot" aria-hidden="true"></span>
+        Ao vivo
+      </div>
+    </div>
+  </header>
+
+  <ng-container *ngIf="state$ | async as s">
+
+    <!-- ── ALERTA DE PERFORMANCE ──────────────────────────── -->
+    <section
+      *ngIf="s.operacional.tempoPreparo > 25"
+      class="alerta-performance"
+      role="alert"
+      aria-atomic="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      Tempo de preparo acima da meta (25 min) · Atual: {{ s.operacional.tempoPreparo | number:'1.1-1' }} min
+    </section>
+
+    <!-- ── MÉTRICAS FINANCEIRAS ───────────────────────────── -->
+    <section aria-labelledby="sec-financeiro" class="secao">
+      <h2 id="sec-financeiro" class="secao-titulo">Financeiro</h2>
+
+      <div class="grid-metricas" role="list">
+
+        <article class="card-metrica" role="listitem" aria-label="Faturamento">
+          <span class="metrica-label">Faturamento</span>
+          <span class="metrica-valor">{{ s.financeiro.faturamento | currency:'BRL':'symbol':'1.2-2' }}</span>
+          <span class="metrica-delta positivo">
+            vs anterior +{{ variacao(s.financeiro.faturamento, s.financeiro.faturamentoAnterior) }}%
+          </span>
+        </article>
+
+        <article class="card-metrica destaque" role="listitem" aria-label="Lucro líquido">
+          <span class="metrica-label">Lucro líquido</span>
+          <span class="metrica-valor">{{ s.financeiro.lucro | currency:'BRL':'symbol':'1.2-2' }}</span>
+          <span class="metrica-delta positivo">
+            Margem {{ margem(s.financeiro.lucro, s.financeiro.faturamento) }}%
+          </span>
+        </article>
+
+        <article class="card-metrica" role="listitem" aria-label="Ticket médio">
+          <span class="metrica-label">Ticket médio</span>
+          <span class="metrica-valor">{{ s.financeiro.ticketMedio | currency:'BRL':'symbol':'1.2-2' }}</span>
+        </article>
+
+        <article class="card-metrica" role="listitem" aria-label="Custo de insumos">
+          <span class="metrica-label">Custo insumos</span>
+          <span class="metrica-valor">{{ s.financeiro.custoInsumos | currency:'BRL':'symbol':'1.2-2' }}</span>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ── MÉTRICAS OPERACIONAIS ──────────────────────────── -->
+    <section aria-labelledby="sec-operacional" class="secao">
+      <h2 id="sec-operacional" class="secao-titulo">Operacional</h2>
+
+      <div class="grid-operacional" role="list">
+
+        <article
+          class="card-operacional"
+          [class.alerta]="s.operacional.tempoPreparo > 25"
+          role="listitem"
+          aria-label="Tempo de preparo">
+          <span class="op-valor">
+            {{ s.operacional.tempoPreparo | number:'1.0-1' }}<span class="op-unidade">min</span>
+          </span>
+          <span class="op-label">Tempo preparo</span>
+          <span class="op-meta">Meta: 25 min</span>
+        </article>
+
+        <article class="card-operacional" role="listitem" aria-label="Tempo de espera do motoboy">
+          <span class="op-valor">
+            {{ s.operacional.tempoEsperaMotoboy | number:'1.0-1' }}<span class="op-unidade">min</span>
+          </span>
+          <span class="op-label">Espera motoboy</span>
+        </article>
+
+        <article
+          class="card-operacional"
+          [class.alerta]="s.operacional.taxaCancelamento > 10"
+          role="listitem"
+          aria-label="Taxa de cancelamento">
+          <span class="op-valor">
+            {{ s.operacional.taxaCancelamento | number:'1.0-1' }}<span class="op-unidade">%</span>
+          </span>
+          <span class="op-label">Cancelamentos</span>
+          <span *ngIf="s.operacional.taxaCancelamento > 10" class="op-alerta" role="alert">
+            Acima do limite
+          </span>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ── ABAS DE ANÁLISE ────────────────────────────────── -->
+    <section aria-labelledby="sec-analise" class="secao">
+      <h2 id="sec-analise" class="secao-titulo">Análise</h2>
+
+      <nav role="tablist" aria-label="Seções de análise" class="abas">
+        <button
+          role="tab"
+          [attr.aria-selected]="s.abaAtiva === 'canais'"
+          [attr.aria-controls]="'panel-canais'"
+          id="tab-canais"
+          class="aba-btn"
+          [class.ativa]="s.abaAtiva === 'canais'"
+          (click)="mudarAba('canais')">
+          Canais de venda
+        </button>
+        <button
+          role="tab"
+          [attr.aria-selected]="s.abaAtiva === 'desempenho'"
+          [attr.aria-controls]="'panel-desempenho'"
+          id="tab-desempenho"
+          class="aba-btn"
+          [class.ativa]="s.abaAtiva === 'desempenho'"
+          (click)="mudarAba('desempenho')">
+          Desempenho
+        </button>
+        <button
+          role="tab"
+          [attr.aria-selected]="s.abaAtiva === 'custos'"
+          [attr.aria-controls]="'panel-custos'"
+          id="tab-custos"
+          class="aba-btn"
+          [class.ativa]="s.abaAtiva === 'custos'"
+          (click)="mudarAba('custos')">
+          Custos
+        </button>
+      </nav>
+
+      <!-- Painel: Canais -->
+      <div
+        id="panel-canais"
+        role="tabpanel"
+        aria-labelledby="tab-canais"
+        [hidden]="s.abaAtiva !== 'canais'"
+        class="painel-aba">
+        <div class="chart-wrapper">
+          <canvas #canaisCanvas
+            role="img"
+            aria-label="Gráfico de pizza mostrando distribuição de pedidos por canal: iFood, Rappi e App Próprio">
+            Distribuição de pedidos: iFood {{ s.canais.ifood }}, Rappi {{ s.canais.rappi }}, Próprio {{ s.canais.proprio }}
+          </canvas>
+        </div>
+        <div class="canais-legenda" aria-hidden="true">
+          <div class="canal-item">
+            <span class="canal-cor" style="background:#E07B39"></span>
+            <span class="canal-nome">iFood</span>
+            <span class="canal-qtd">{{ s.canais.ifood }}</span>
+          </div>
+          <div class="canal-item">
+            <span class="canal-cor" style="background:#C45A3A"></span>
+            <span class="canal-nome">Rappi</span>
+            <span class="canal-qtd">{{ s.canais.rappi }}</span>
+          </div>
+          <div class="canal-item">
+            <span class="canal-cor" style="background:#5a9e78"></span>
+            <span class="canal-nome">App Próprio</span>
+            <span class="canal-qtd">{{ s.canais.proprio }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Painel: Desempenho -->
+      <div
+        id="panel-desempenho"
+        role="tabpanel"
+        aria-labelledby="tab-desempenho"
+        [hidden]="s.abaAtiva !== 'desempenho'"
+        class="painel-aba">
+        <div class="chart-wrapper">
+          <canvas #desempenhoCanvas
+            role="img"
+            aria-label="Gráfico de linha com evolução do tempo médio de preparo nos últimos 7 dias">
+            Evolução do tempo de preparo nos últimos 7 dias.
+          </canvas>
+        </div>
+      </div>
+
+      <!-- Painel: Custos -->
+      <div
+        id="panel-custos"
+        role="tabpanel"
+        aria-labelledby="tab-custos"
+        [hidden]="s.abaAtiva !== 'custos'"
+        class="painel-aba">
+        <div class="chart-wrapper">
+          <canvas #custosCanvas
+            role="img"
+            aria-label="Gráfico de barras com os principais insumos por custo: Frango, Queijo, Pão Artesanal, Carne e Tomate">
+            Top insumos por custo.
+          </canvas>
+        </div>
+      </div>
+
+    </section>
+
+  </ng-container>
+
+</main>

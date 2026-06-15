@@ -1,0 +1,173 @@
+<div class="motoboy-page">
+
+  <!-- Header -->
+  <div class="mb-header">
+    <div>
+      <h1>QuickChef <span class="header-sub">• entregas</span></h1>
+    </div>
+    <button class="btn-sair" routerLink="/" aria-label="Sair do sistema">Sair</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="mb-stats">
+    <div class="stat-card">
+      <span class="stat-num">{{ pedidosParaColeta.length }}</span>
+      <span class="stat-lbl">No balcão</span>
+    </div>
+    <div class="stat-card stat-card--orange">
+      <span class="stat-num">{{ pedidosEmEntrega.length }}</span>
+      <span class="stat-lbl">Em trânsito</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">4</span>
+      <span class="stat-lbl">Disponíveis</span>
+    </div>
+  </div>
+
+  <!-- Seção: Aguardando coleta -->
+  <div class="section-label">
+    <span class="section-dot section-dot--green"></span>
+    Aguardando coleta
+  </div>
+
+  <div class="empty-state" *ngIf="pedidosParaColeta.length === 0">
+    <span>📦</span>
+    <p>Nenhum pedido no balcão agora</p>
+  </div>
+
+  <div
+    class="delivery-card"
+    *ngFor="let pedido of pedidosParaColeta"
+    role="article"
+    [attr.aria-label]="'Pedido ' + pedido.id + ' de ' + pedido.cliente + ' pronto para coleta'">
+
+    <div class="dc-head">
+      <span class="dc-num">#{{ pedido.id }}</span>
+      <span class="canal-badge" [ngClass]="getCanalClass(pedido.canal)">{{ pedido.canal }}</span>
+    </div>
+
+    <div class="dc-body">
+      <div class="dc-cliente">
+        <span class="dc-icon">👤</span>
+        {{ pedido.cliente }}
+      </div>
+      <div class="dc-itens">
+        <span class="dc-icon">🛒</span>
+        {{ pedido.itens }}
+      </div>
+      <div class="dc-valor">
+        <span class="dc-icon">💰</span>
+        R$ {{ pedido.valor.toFixed(2) }}
+      </div>
+      <div class="dc-timer">
+        <span>⏱</span> aguardando coleta
+      </div>
+    </div>
+
+    <div class="dc-acoes">
+      <button
+        class="btn-pegar"
+        (click)="pegarEntrega(pedido)"
+        aria-label="Pegar pedido {{ pedido.id }}">
+        🏍️ Pegar pedido
+      </button>
+      <button class="btn-rota" aria-label="Ver rota de entrega">
+        🗺️ Rota
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Seção: Entregas ativas -->
+  <div class="section-label" style="margin-top: 20px;">
+    <span class="section-dot section-dot--orange"></span>
+    Entregas ativas
+  </div>
+
+  <div class="empty-state empty-state--sm" *ngIf="pedidosEmEntrega.length === 0">
+    <span>🛣️</span>
+    <p>Nenhuma entrega em andamento</p>
+  </div>
+
+  <div
+    class="active-card"
+    *ngFor="let pedido of pedidosEmEntrega"
+    role="article"
+    [attr.aria-label]="'Entrega ativa do pedido ' + pedido.id">
+
+    <div class="ac-head">
+      <div>
+        <span class="ac-num">#{{ pedido.id }}</span>
+        <span class="ac-cliente">{{ pedido.cliente }}</span>
+      </div>
+      <span class="st-badge-entrega">🟠 Em Entrega</span>
+    </div>
+
+    <div class="ac-itens">{{ pedido.itens }}</div>
+    <div class="ac-valor">R$ {{ pedido.valor.toFixed(2) }}</div>
+
+    <div class="ac-acoes">
+      <button
+        class="btn-entregue"
+        (click)="confirmarEntrega(pedido)"
+        aria-label="Confirmar entrega do pedido {{ pedido.id }}">
+        ✅ Entregue
+      </button>
+      <button class="btn-mapa" aria-label="Abrir mapa">
+        🗺️ Mapa
+      </button>
+      <button
+        class="btn-imprevisto"
+        (click)="abrirImprevisto(pedido)"
+        aria-label="Reportar imprevisto no pedido {{ pedido.id }}">
+        ⚠️
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ===== MODAL IMPREVISTO ===== -->
+<div
+  class="modal-overlay"
+  *ngIf="modalImprevistoAberto"
+  (click)="fecharImprevisto()"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Reportar imprevisto">
+
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Reportar imprevisto</h2>
+      <button class="modal-fechar" (click)="fecharImprevisto()" aria-label="Fechar modal">✕</button>
+    </div>
+
+    <p class="modal-sub" *ngIf="pedidoImprevisto">
+      Pedido #{{ pedidoImprevisto.id }} — {{ pedidoImprevisto.cliente }}
+    </p>
+
+    <div class="motivos-grid">
+      <button
+        class="motivo-btn"
+        *ngFor="let motivo of ['Endereço errado', 'Cliente ausente', 'Acidente', 'Veículo com problema', 'Pedido danificado', 'Outro']"
+        [class.motivo-btn--ativo]="motivoImprevisto === motivo"
+        (click)="motivoImprevisto = motivo"
+        [attr.aria-pressed]="motivoImprevisto === motivo">
+        {{ motivo }}
+      </button>
+    </div>
+
+    <div class="modal-acoes">
+      <button
+        class="btn-reportar"
+        [disabled]="!motivoImprevisto"
+        (click)="reportarImprevisto()"
+        aria-label="Enviar reporte de imprevisto">
+        📣 Reportar ao gerente
+      </button>
+      <button class="btn-cancelar" (click)="fecharImprevisto()">Cancelar</button>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,170 @@
+<div class="cozinha-page">
+
+  <!-- Header -->
+  <div class="kitchen-header">
+    <div>
+      <h1>QuickChef <span class="header-sub">• cozinha</span></h1>
+    </div>
+    <div class="header-stats">
+      <div class="stat-pill">
+        <span class="stat-num">{{ contarPor('Pendente') }}</span>
+        <span class="stat-lbl">Pendentes</span>
+      </div>
+      <div class="stat-pill stat-pill--orange">
+        <span class="stat-num">{{ contarPor('Preparando') }}</span>
+        <span class="stat-lbl">Preparando</span>
+      </div>
+      <div class="stat-pill stat-pill--green">
+        <span class="stat-num">{{ contarPor('Pronto') }}</span>
+        <span class="stat-lbl">Prontos</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filtros">
+    <button
+      *ngFor="let f of filtros"
+      class="filtro-chip"
+      [class.filtro-chip--ativo]="filtroAtivo === f"
+      (click)="setFiltro(f)">
+      {{ f }}
+      <span class="filtro-count">{{ contarPor(f) }}</span>
+    </button>
+  </div>
+
+  <!-- Lista de pedidos -->
+  <div class="pedidos-lista">
+
+    <!-- Estado vazio -->
+    <div class="empty-state" *ngIf="pedidosFiltrados.length === 0">
+      <span class="empty-icon">🍽️</span>
+      <p>Nenhum pedido aqui por enquanto</p>
+    </div>
+
+    <!-- Cards de pedido -->
+    <div
+      class="pedido-card"
+      *ngFor="let pedido of pedidosFiltrados"
+      [class.pedido-card--urgente]="pedido.status === 'Pendente'">
+
+      <!-- Cabeçalho do card -->
+      <div class="card-header">
+        <div class="card-id-cliente">
+          <span class="card-id">#{{ pedido.id }}</span>
+          <span class="card-cliente">{{ pedido.cliente }}</span>
+        </div>
+        <span class="canal-badge" [ngClass]="getCanalClass(pedido.canal)">
+          {{ pedido.canal }}
+        </span>
+      </div>
+
+      <!-- Status badge -->
+      <div class="status-badge" [ngClass]="getStatusClass(pedido.status)">
+        {{ getStatusIcon(pedido.status) }} {{ pedido.status }}
+      </div>
+
+      <!-- Itens do pedido -->
+      <div class="card-itens">
+        <span class="itens-label">🛒 Itens</span>
+        <p class="itens-texto">{{ pedido.itens }}</p>
+      </div>
+
+      <!-- Valor -->
+      <div class="card-valor">
+        💰 R$ {{ pedido.valor.toFixed(2) }}
+      </div>
+
+      <!-- Ações -->
+      <div class="card-acoes">
+        <button class="btn-historico" (click)="abrirHistorico(pedido)">
+          ⏱️ Histórico
+        </button>
+        <button
+          class="btn-avancar"
+          [disabled]="!podeAvancar(pedido)"
+          (click)="abrirAvancar(pedido)">
+          ▶️ Avançar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== MODAL HISTÓRICO ===== -->
+<div class="modal-overlay" *ngIf="modalHistoricoAberto" (click)="fecharHistorico()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Histórico do pedido</h2>
+      <button class="modal-fechar" (click)="fecharHistorico()">✕</button>
+    </div>
+
+    <div *ngIf="pedidoHistorico">
+      <p class="modal-sub">#{{ pedidoHistorico.id }} — {{ pedidoHistorico.cliente }}</p>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <span class="timeline-status">Pedido recebido</span>
+            <span class="timeline-info">via {{ pedidoHistorico.canal }}</span>
+          </div>
+        </div>
+        <div class="timeline-item" *ngIf="pedidoHistorico.status === 'Preparando' || pedidoHistorico.status === 'Pronto'">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <span class="timeline-status">Preparo iniciado</span>
+            <span class="timeline-info">Cozinha</span>
+          </div>
+        </div>
+        <div class="timeline-item" *ngIf="pedidoHistorico.status === 'Pronto'">
+          <div class="timeline-dot timeline-dot--green"></div>
+          <div class="timeline-content">
+            <span class="timeline-status">Pronto para retirada</span>
+            <span class="timeline-info">Cozinha</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL AVANÇAR STATUS ===== -->
+<div class="modal-overlay" *ngIf="modalAvancaAberto" (click)="fecharAvancar()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Avançar status</h2>
+      <button class="modal-fechar" (click)="fecharAvancar()">✕</button>
+    </div>
+
+    <div *ngIf="pedidoSelecionado">
+      <p class="modal-sub">
+        #{{ pedidoSelecionado.id }} — {{ pedidoSelecionado.cliente }}
+      </p>
+
+      <div class="status-opcao">
+        <span class="status-opcao-icon">
+          {{ getStatusIcon(proximoStatus(pedidoSelecionado.status)!) }}
+        </span>
+        <div>
+          <p class="status-opcao-nome">{{ proximoStatus(pedidoSelecionado.status) }}</p>
+          <p class="status-opcao-desc">
+            <ng-container *ngIf="pedidoSelecionado.status === 'Pendente'">
+              Iniciar o preparo deste pedido
+            </ng-container>
+            <ng-container *ngIf="pedidoSelecionado.status === 'Preparando'">
+              Marcar como pronto para retirada
+            </ng-container>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-acoes">
+      <button class="btn-confirmar" (click)="confirmarAvanco()">✅ Confirmar</button>
+      <button class="btn-cancelar" (click)="fecharAvancar()">Cancelar</button>
+    </div>
+  </div>
+</div>
