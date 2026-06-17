@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "dark-kitchen-app"
+  },
+  "targets": {
+    "dark-kitchen-app": {
+      "hosting": {
+        "funcionarios": [
+          "dark-kitchen-funcionarios"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

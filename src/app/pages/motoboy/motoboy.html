@@ -1,173 +1,280 @@
-<div class="motoboy-page">
+<!-- BARRA DE NAVEGAÇÃO INFERIOR -->
+<nav class="bottom-nav" role="navigation" aria-label="Navegação principal">
+  <button class="bottom-nav-btn" [class.bottom-nav-btn--ativo]="telaAtiva === 'entregas'" (click)="telaAtiva = 'entregas'">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+      <circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+    </svg>
+    <span>Entregas</span>
+  </button>
+  <button class="bottom-nav-btn" [class.bottom-nav-btn--ativo]="telaAtiva === 'perfil'" (click)="telaAtiva = 'perfil'">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+    </svg>
+    <span>Perfil</span>
+  </button>
+</nav>
 
-  <!-- Header -->
-  <div class="mb-header">
-    <div>
-      <h1>QuickChef <span class="header-sub">• entregas</span></h1>
+<!-- ══ TELA: ENTREGAS ══ -->
+<div class="motoboy-page" *ngIf="telaAtiva === 'entregas'">
+  <header class="mb-header">
+    <div class="mb-brand">
+      <span class="mb-brand-dot" aria-hidden="true"></span>
+      <h1>QuickChef <span class="header-sub">· entregas</span></h1>
     </div>
-    <button class="btn-sair" routerLink="/" aria-label="Sair do sistema">Sair</button>
-  </div>
+    <button class="btn-sair" routerLink="/" aria-label="Sair">Sair</button>
+  </header>
 
-  <!-- Stats -->
-  <div class="mb-stats">
-    <div class="stat-card">
+  <nav class="mb-stats" role="tablist">
+    <button role="tab" class="stat-card" [class.stat-card--ativo]="filtroStats === 'balcao'" (click)="setFiltroStats('balcao')">
       <span class="stat-num">{{ pedidosParaColeta.length }}</span>
       <span class="stat-lbl">No balcão</span>
-    </div>
-    <div class="stat-card stat-card--orange">
+    </button>
+    <button role="tab" class="stat-card" [class.stat-card--ativo]="filtroStats === 'transito'" (click)="setFiltroStats('transito')">
       <span class="stat-num">{{ pedidosEmEntrega.length }}</span>
       <span class="stat-lbl">Em trânsito</span>
+    </button>
+    <button role="tab" class="stat-card" [class.stat-card--ativo]="filtroStats === 'todos'" (click)="setFiltroStats('todos')">
+      <span class="stat-num">{{ pedidosParaColeta.length + pedidosEmEntrega.length }}</span>
+      <span class="stat-lbl">Total</span>
+    </button>
+  </nav>
+
+  <ng-container *ngIf="mostrarBalcao">
+    <div class="section-label">
+      <span class="section-dot section-dot--green"></span>
+      Aguardando coleta
     </div>
-    <div class="stat-card">
-      <span class="stat-num">4</span>
-      <span class="stat-lbl">Disponíveis</span>
+    <div class="empty-state" *ngIf="pedidosParaColeta.length === 0">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <p>Nenhum pedido no balcão</p>
     </div>
-  </div>
-
-  <!-- Seção: Aguardando coleta -->
-  <div class="section-label">
-    <span class="section-dot section-dot--green"></span>
-    Aguardando coleta
-  </div>
-
-  <div class="empty-state" *ngIf="pedidosParaColeta.length === 0">
-    <span>📦</span>
-    <p>Nenhum pedido no balcão agora</p>
-  </div>
-
-  <div
-    class="delivery-card"
-    *ngFor="let pedido of pedidosParaColeta"
-    role="article"
-    [attr.aria-label]="'Pedido ' + pedido.id + ' de ' + pedido.cliente + ' pronto para coleta'">
-
-    <div class="dc-head">
-      <span class="dc-num">#{{ pedido.id }}</span>
-      <span class="canal-badge" [ngClass]="getCanalClass(pedido.canal)">{{ pedido.canal }}</span>
-    </div>
-
-    <div class="dc-body">
-      <div class="dc-cliente">
-        <span class="dc-icon">👤</span>
-        {{ pedido.cliente }}
+    <article class="delivery-card" *ngFor="let pedido of pedidosParaColeta">
+      <div class="dc-head">
+        <span class="dc-num">#{{ pedido.id }}</span>
+        <span class="canal-badge" [ngClass]="getCanalClass(pedido.canal)">{{ pedido.canal }}</span>
       </div>
-      <div class="dc-itens">
-        <span class="dc-icon">🛒</span>
-        {{ pedido.itens }}
+      <div class="dc-body">
+        <div class="dc-row">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          {{ pedido.cliente }}
+        </div>
+        <div class="dc-row">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          {{ pedido.itens }}
+        </div>
+        <div class="dc-row dc-valor">R$ {{ pedido.valor.toFixed(2) }}</div>
+        <div class="dc-row dc-endereco" *ngIf="pedido.endereco">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          {{ pedido.endereco }}
+        </div>
       </div>
-      <div class="dc-valor">
-        <span class="dc-icon">💰</span>
-        R$ {{ pedido.valor.toFixed(2) }}
+      <div class="dc-acoes">
+        <button class="btn-pegar" (click)="abrirModalColeta(pedido)">Pegar pedido</button>
+        <button class="btn-rota" (click)="abrirMapa(pedido)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+          Rota
+        </button>
       </div>
-      <div class="dc-timer">
-        <span>⏱</span> aguardando coleta
+    </article>
+  </ng-container>
+
+  <ng-container *ngIf="mostrarTransito">
+    <div class="section-label" style="margin-top:16px">
+      <span class="section-dot section-dot--orange"></span>
+      Entregas ativas
+    </div>
+    <div class="empty-state" *ngIf="pedidosEmEntrega.length === 0">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      <p>Nenhuma entrega em andamento</p>
+    </div>
+    <article class="active-card" *ngFor="let pedido of pedidosEmEntrega">
+      <div class="ac-head">
+        <div><span class="ac-num">#{{ pedido.id }}</span><span class="ac-cliente">{{ pedido.cliente }}</span></div>
+        <span class="st-badge-entrega">Em Entrega</span>
       </div>
-    </div>
-
-    <div class="dc-acoes">
-      <button
-        class="btn-pegar"
-        (click)="pegarEntrega(pedido)"
-        aria-label="Pegar pedido {{ pedido.id }}">
-        🏍️ Pegar pedido
-      </button>
-      <button class="btn-rota" aria-label="Ver rota de entrega">
-        🗺️ Rota
-      </button>
-    </div>
-
-  </div>
-
-  <!-- Seção: Entregas ativas -->
-  <div class="section-label" style="margin-top: 20px;">
-    <span class="section-dot section-dot--orange"></span>
-    Entregas ativas
-  </div>
-
-  <div class="empty-state empty-state--sm" *ngIf="pedidosEmEntrega.length === 0">
-    <span>🛣️</span>
-    <p>Nenhuma entrega em andamento</p>
-  </div>
-
-  <div
-    class="active-card"
-    *ngFor="let pedido of pedidosEmEntrega"
-    role="article"
-    [attr.aria-label]="'Entrega ativa do pedido ' + pedido.id">
-
-    <div class="ac-head">
-      <div>
-        <span class="ac-num">#{{ pedido.id }}</span>
-        <span class="ac-cliente">{{ pedido.cliente }}</span>
+      <div class="ac-itens">{{ pedido.itens }}</div>
+      <div class="ac-valor">R$ {{ pedido.valor.toFixed(2) }}</div>
+      <div class="ac-acoes">
+        <button class="btn-entregue" (click)="abrirModalEntrega(pedido)">Entregue</button>
+        <button class="btn-mapa" (click)="abrirMapa(pedido)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+          Mapa
+        </button>
+        <button class="btn-imprevisto" (click)="abrirImprevisto(pedido)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
       </div>
-      <span class="st-badge-entrega">🟠 Em Entrega</span>
-    </div>
-
-    <div class="ac-itens">{{ pedido.itens }}</div>
-    <div class="ac-valor">R$ {{ pedido.valor.toFixed(2) }}</div>
-
-    <div class="ac-acoes">
-      <button
-        class="btn-entregue"
-        (click)="confirmarEntrega(pedido)"
-        aria-label="Confirmar entrega do pedido {{ pedido.id }}">
-        ✅ Entregue
-      </button>
-      <button class="btn-mapa" aria-label="Abrir mapa">
-        🗺️ Mapa
-      </button>
-      <button
-        class="btn-imprevisto"
-        (click)="abrirImprevisto(pedido)"
-        aria-label="Reportar imprevisto no pedido {{ pedido.id }}">
-        ⚠️
-      </button>
-    </div>
-
-  </div>
-
+    </article>
+  </ng-container>
 </div>
 
-<!-- ===== MODAL IMPREVISTO ===== -->
-<div
-  class="modal-overlay"
-  *ngIf="modalImprevistoAberto"
-  (click)="fecharImprevisto()"
-  role="dialog"
-  aria-modal="true"
-  aria-label="Reportar imprevisto">
+<!-- ══ TELA: PERFIL ══ -->
+<div class="motoboy-page perfil-page" *ngIf="telaAtiva === 'perfil'">
+  <header class="mb-header">
+    <h1 class="perfil-titulo">Meu perfil</h1>
+  </header>
 
+  <div class="perfil-avatar-area">
+    <div class="perfil-avatar">{{ perfil.nome.split(' ').map(n => n[0]).join('').slice(0,2) }}</div>
+    <div>
+      <p class="perfil-nome">{{ perfil.nome }}</p>
+      <p class="perfil-matricula">{{ perfil.matricula }}</p>
+    </div>
+  </div>
+
+  <section class="perfil-section">
+    <div class="perfil-section-header">
+      <h2 class="perfil-section-titulo">Faturamento</h2>
+      <div class="filtro-fat">
+        <button class="filtro-fat-btn" [class.ativo]="filtroFaturamento === 'hoje'"   (click)="filtroFaturamento = 'hoje'">Hoje</button>
+        <button class="filtro-fat-btn" [class.ativo]="filtroFaturamento === 'semana'" (click)="filtroFaturamento = 'semana'">7 dias</button>
+        <button class="filtro-fat-btn" [class.ativo]="filtroFaturamento === 'mes'"    (click)="filtroFaturamento = 'mes'">Mês</button>
+      </div>
+    </div>
+    <div class="fat-cards">
+      <div class="fat-card fat-card--destaque">
+        <span class="fat-label">Ganhos</span>
+        <span class="fat-valor">R$ {{ totalFaturado.toFixed(2) }}</span>
+        <span class="fat-sub">{{ pedidoService.COMISSAO_PORCENTO }}% por entrega</span>
+      </div>
+      <div class="fat-card">
+        <span class="fat-label">Entregas</span>
+        <span class="fat-valor">{{ totalEntregas }}</span>
+      </div>
+      <div class="fat-card">
+        <span class="fat-label">Ticket médio</span>
+        <span class="fat-valor">R$ {{ ticketMedio.toFixed(2) }}</span>
+      </div>
+    </div>
+    <div class="historico-lista">
+      <div class="historico-vazio" *ngIf="entregasFiltradas.length === 0">Nenhuma entrega no período</div>
+      <div class="historico-item" *ngFor="let e of entregasFiltradas">
+        <div class="hist-info">
+          <span class="hist-cliente">{{ e.cliente }}</span>
+          <span class="hist-hora">{{ formatarData(e.dataHora) }} · {{ formatarHora(e.dataHora) }}</span>
+        </div>
+        <div class="hist-valores">
+          <span class="hist-pedido">R$ {{ e.valor.toFixed(2) }}</span>
+          <span class="hist-comissao">+ R$ {{ e.comissao.toFixed(2) }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="perfil-section">
+    <h2 class="perfil-section-titulo">Dados pessoais</h2>
+    <div class="dados-lista">
+      <div class="dado-item"><span class="dado-label">Telefone</span><span class="dado-valor">{{ perfil.telefone }}</span></div>
+      <div class="dado-item"><span class="dado-label">CNH</span><span class="dado-valor">{{ perfil.cnh }}</span></div>
+    </div>
+  </section>
+
+  <section class="perfil-section">
+    <h2 class="perfil-section-titulo">Veículo</h2>
+    <div class="dados-lista">
+      <div class="dado-item"><span class="dado-label">Modelo</span><span class="dado-valor">{{ perfil.moto }}</span></div>
+      <div class="dado-item"><span class="dado-label">Placa</span><span class="dado-valor">{{ perfil.placa }}</span></div>
+      <div class="dado-item"><span class="dado-label">Ano</span><span class="dado-valor">{{ perfil.ano }}</span></div>
+      <div class="dado-item"><span class="dado-label">Cor</span><span class="dado-valor">{{ perfil.cor }}</span></div>
+    </div>
+  </section>
+</div>
+
+<!-- ══ MODAL: CONFIRMAR COLETA ══ -->
+<div class="modal-overlay" *ngIf="modalColetaAberto" role="dialog" aria-modal="true" (click)="fecharModalColeta()">
+  <div class="modal-box modal-codigo" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Confirmar coleta</h2>
+      <button class="modal-fechar" (click)="fecharModalColeta()">✕</button>
+    </div>
+    <p class="modal-sub" *ngIf="pedidoColetando">Pedido #{{ pedidoColetando.id }} — {{ pedidoColetando.cliente }}</p>
+
+    <div class="codigo-instrucao">Digite o código acima para confirmar a coleta:</div>
+    <input class="codigo-input" [class.codigo-input--erro]="codigoColetaErro"
+      type="tel" inputmode="numeric" maxlength="4" placeholder="_ _ _ _"
+      [(ngModel)]="codigoColetaDigitado" (input)="codigoColetaErro = false" autocomplete="off"/>
+    <p class="codigo-erro" *ngIf="codigoColetaErro" role="alert">Código incorreto. Tente novamente.</p>
+    <div class="modal-acoes">
+      <button class="btn-confirmar" (click)="confirmarColeta()" [disabled]="codigoColetaDigitado.length < 4">
+        Confirmar e iniciar entrega
+      </button>
+      <button class="btn-cancelar" (click)="fecharModalColeta()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: CONFIRMAR ENTREGA ══ -->
+<div class="modal-overlay" *ngIf="modalEntregaAberto" role="dialog" aria-modal="true" (click)="fecharModalEntrega()">
+  <div class="modal-box modal-codigo" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Confirmar entrega</h2>
+      <button class="modal-fechar" (click)="fecharModalEntrega()">✕</button>
+    </div>
+    <p class="modal-sub" *ngIf="pedidoEntregando">Pedido #{{ pedidoEntregando.id }} — {{ pedidoEntregando.cliente }}</p>
+
+    <!-- Simulação: código visível para apresentação -->
+    <div class="simulacao-aviso">Simulação · código enviado ao cliente:</div>
+    <div class="codigo-display">{{ codigoEntregaExibido }}</div>
+
+    <div class="codigo-instrucao">Digite o código acima para confirmar a entrega:</div>
+    <input class="codigo-input" [class.codigo-input--erro]="codigoEntregaErro"
+      type="tel" inputmode="numeric" maxlength="4" placeholder="_ _ _ _"
+      [(ngModel)]="codigoEntregaDigitado" (input)="codigoEntregaErro = false" autocomplete="off"/>
+    <p class="codigo-erro" *ngIf="codigoEntregaErro" role="alert">Código incorreto. Tente novamente.</p>
+    <div class="modal-acoes">
+      <button class="btn-confirmar btn-confirmar--green" (click)="confirmarEntrega()" [disabled]="codigoEntregaDigitado.length < 4">
+        Confirmar entrega
+      </button>
+      <button class="btn-cancelar" (click)="fecharModalEntrega()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: MAPA ══ -->
+<div class="modal-overlay modal-overlay--top" *ngIf="modalMapaAberto" role="dialog" aria-modal="true" (click)="fecharMapa()">
+  <div class="modal-box modal-mapa" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2 style="margin:0;font-size:15px">Rota de entrega</h2>
+        <p style="margin:2px 0 0;font-size:12px;color:#7a8390" *ngIf="pedidoMapa">{{ pedidoMapa.endereco }}</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn-maps-externo" (click)="pedidoMapa && abrirMapsExterno(pedidoMapa)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Abrir Maps
+        </button>
+        <button class="modal-fechar" (click)="fecharMapa()">✕</button>
+      </div>
+    </div>
+    <div class="mapa-container">
+      <iframe *ngIf="pedidoMapa"
+        [src]="getMapaSrc(pedidoMapa) | trustUrl"
+        width="100%" height="100%"
+        style="border:0;border-radius:8px"
+        allowfullscreen loading="lazy"
+        title="Mapa de rota">
+      </iframe>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: IMPREVISTO ══ -->
+<div class="modal-overlay" *ngIf="modalImprevistoAberto" role="dialog" aria-modal="true" (click)="fecharImprevisto()">
   <div class="modal-box" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h2>Reportar imprevisto</h2>
-      <button class="modal-fechar" (click)="fecharImprevisto()" aria-label="Fechar modal">✕</button>
+      <button class="modal-fechar" (click)="fecharImprevisto()">✕</button>
     </div>
-
-    <p class="modal-sub" *ngIf="pedidoImprevisto">
-      Pedido #{{ pedidoImprevisto.id }} — {{ pedidoImprevisto.cliente }}
-    </p>
-
+    <p class="modal-sub" *ngIf="pedidoImprevisto">Pedido #{{ pedidoImprevisto.id }} — {{ pedidoImprevisto.cliente }}</p>
     <div class="motivos-grid">
-      <button
-        class="motivo-btn"
-        *ngFor="let motivo of ['Endereço errado', 'Cliente ausente', 'Acidente', 'Veículo com problema', 'Pedido danificado', 'Outro']"
+      <button class="motivo-btn" *ngFor="let motivo of motivosImprevisto"
         [class.motivo-btn--ativo]="motivoImprevisto === motivo"
-        (click)="motivoImprevisto = motivo"
-        [attr.aria-pressed]="motivoImprevisto === motivo">
-        {{ motivo }}
-      </button>
+        (click)="motivoImprevisto = motivo">{{ motivo }}</button>
     </div>
-
     <div class="modal-acoes">
-      <button
-        class="btn-reportar"
-        [disabled]="!motivoImprevisto"
-        (click)="reportarImprevisto()"
-        aria-label="Enviar reporte de imprevisto">
-        📣 Reportar ao gerente
-      </button>
+      <button class="btn-confirmar" [disabled]="!motivoImprevisto" (click)="reportarImprevisto()">Reportar ao gerente</button>
       <button class="btn-cancelar" (click)="fecharImprevisto()">Cancelar</button>
     </div>
   </div>
-
 </div>

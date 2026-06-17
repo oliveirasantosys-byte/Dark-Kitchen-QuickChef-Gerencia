@@ -1,0 +1,12 @@
+{
+  "hosting": [
+    {
+      "target": "funcionarios",
+      "public": "dist/dark-kitchen/browser",
+      "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+      "rewrites": [
+        { "source": "**", "destination": "/index.html" }
+      ]
+    }
+  ]
+}
